@@ -47,6 +47,11 @@ The API can give the right answer and still save the wrong data. These tests use
 
 D04 shows the P05 fault again, in the summary report.
 
+### Postman
+
+I also sent requests by hand in Postman to the fixed copy: a segment lookup (200), a reading without the key (401) and
+the same reading twice (409). A short Postman test checks the 409 automatically.
+
 ## The calculation behind P05
 
 | | |
