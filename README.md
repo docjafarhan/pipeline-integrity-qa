@@ -1,7 +1,7 @@
 # Pipeline Integrity Test Automation
 
-API tests for a fictional oil and gas pipeline inspection system, in Python with Playwright and Pytest. The
-system stores pipe wall measurements, works out how fast the wall is corroding, and estimates how many years are
+API and database tests for a fictional oil and gas pipeline inspection system, in Python with Playwright, Pytest
+and SQL. The system stores pipe wall measurements, works out how fast the wall is corroding, and estimates how many years are
 left before it reaches its minimum safe thickness.
 
 > Gulfline is fictional and all data is made up. The calculation is simplified for teaching. Do not use it for
@@ -19,8 +19,10 @@ The same tests run on two copies of the system: one with the faults left in, and
 
 | Copy | Result |
 |---|---|
-| Faulty | 7 failed, 1 passed: all five faults are caught |
-| Fixed | 8 passed |
+| Faulty | 11 failed, 2 passed: every test written for a fault catches it |
+| Fixed | 13 passed |
+
+### API tests
 
 | ID | What the test checks | Fault it catches |
 |---|---|---|
@@ -31,6 +33,19 @@ The same tests run on two copies of the system: one with the faults left in, and
 | P05 | Remaining life matches a hand calculation | The minimum safe thickness is left out |
 
 P03 runs three times, once for each impossible reading.
+
+### Database tests
+
+The API can give the right answer and still save the wrong data. These tests use SQL to check what was really saved.
+
+| ID | What the test checks | Fault it catches |
+|---|---|---|
+| D01 | A reading is saved exactly as it was sent | 0.467 inches is saved as 0.5 |
+| D02 | A refused reading is not saved | The system refuses it but saves it anyway |
+| D03 | The same reading sent twice is saved once | It is saved twice |
+| D04 | The repair count matches the measurements | The report says 0 pipes need repair; the data shows 1 |
+
+D04 shows the P05 fault again, in the summary report.
 
 ## The calculation behind P05
 
@@ -55,11 +70,12 @@ http://127.0.0.1:5073.
 
 ## Next
 
-Database checks with SQL, web page tests, and sensor messages (MQTT).
+Web page tests and sensor messages (MQTT).
 
 ## About this project
 
-I am building this as guided training in test automation. The practice system, the test setup and test P00 were
-prepared with an AI assistant (Claude). I completed tests P01 to P05 with step-by-step guidance.
+I am building this as guided training in test automation. The practice system, the test setup, and tests P00 and
+D00 were prepared with an AI assistant (Claude). I completed tests P01 to P05 and D01 to D04 with step-by-step
+guidance.
 
 Jafar Al Sharab (Doc J)

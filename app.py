@@ -118,6 +118,31 @@ def segment(segment_id):
     return (jsonify(error="Segment not found"), 404) if fixed() else jsonify({})
 
 
+@app.get("/api/summary")
+def summary():
+    db = connect()
+    readings = db.execute("SELECT COUNT(*) FROM readings").fetchone()[0]
+    db.close()
+    pipes = load()
+    # FAULT 5 shows up here too: with the minimum left out, no pipe ever needs repair.
+    return jsonify(segments=len(pipes), readings=readings,
+                   needs_repair=sum(pipe["status"] == "Repair" for pipe in pipes))
+
+
+def save(segment_id, day, thickness):
+    db = connect()
+    db.execute("INSERT INTO readings (segment_id, date, thickness_in) VALUES (?, ?, ?)", (segment_id, day, thickness))
+    db.commit()
+    db.close()
+
+
+def already_saved(segment_id, day):
+    db = connect()
+    found = db.execute("SELECT COUNT(*) FROM readings WHERE segment_id = ? AND date = ?", (segment_id, day)).fetchone()[0]
+    db.close()
+    return found > 0
+
+
 @app.post("/api/readings")
 def add_reading():
     # FAULT 4: nobody checks the key, so anyone can add readings.
@@ -126,6 +151,9 @@ def add_reading():
     data = request.get_json(silent=True) or {}
     found = load(data.get("segment_id")) if data.get("segment_id") else []
     if not found:
+        # FAULT 6: the answer says "refused", but the reading is saved anyway.
+        if not fixed():
+            save(data.get("segment_id"), data.get("date"), data.get("thickness_in"))
         return jsonify(error="Unknown segment"), 400
     thickness = data.get("thickness_in")
     if isinstance(thickness, bool) or not isinstance(thickness, (int, float)):
@@ -137,11 +165,11 @@ def add_reading():
     # FAULT 3: impossible measurements are accepted.
     if fixed() and not 0 < thickness <= found[0]["new_in"]:
         return jsonify(error="Thickness is not possible for this pipe"), 400
-    db = connect()
-    db.execute("INSERT INTO readings (segment_id, date, thickness_in) VALUES (?, ?, ?)",
-               (data["segment_id"], day, thickness))
-    db.commit()
-    db.close()
+    # FAULT 7: sending the same reading twice saves it twice.
+    if fixed() and already_saved(data["segment_id"], day):
+        return jsonify(error="This reading is already saved"), 409
+    # FAULT 8: the thickness is rounded before it is saved, but the answer shows the exact number.
+    save(data["segment_id"], day, thickness if fixed() else round(thickness, 1))
     return jsonify(segment_id=data["segment_id"], date=day, thickness_in=thickness), 201
 
 

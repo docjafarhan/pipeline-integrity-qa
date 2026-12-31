@@ -38,3 +38,22 @@ def api(playwright, base_url):
     context = playwright.request.new_context(base_url=base_url)
     yield context
     context.dispose()
+
+
+class Database:
+    """Reads the system's database directly, so a test can check what was really saved."""
+
+    def rows(self, sql):
+        connection = practice.connect()
+        found = [dict(row) for row in connection.execute(sql).fetchall()]
+        connection.close()
+        return found
+
+    def value(self, sql):
+        """For a question with a single answer, such as SELECT COUNT(*)."""
+        return next(iter(self.rows(sql)[0].values()))
+
+
+@pytest.fixture
+def db():
+    return Database()
