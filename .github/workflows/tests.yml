@@ -10,11 +10,11 @@ jobs:
       - run: pip install -r requirements.txt
       - name: The fixed system passes every test
         run: pytest -v --build fixed --html=report.html --self-contained-html
-      - name: The tests catch all five faults
+      - name: The tests catch all the faults
         run: |
           pytest --build faulty --tb=no -q > faulty.txt || true
           cat faulty.txt
-          grep -q "7 failed, 1 passed" faulty.txt
+          grep -q "11 failed, 2 passed" faulty.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
