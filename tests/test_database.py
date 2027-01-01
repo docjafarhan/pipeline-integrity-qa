@@ -2,8 +2,6 @@
 
 The API says what it did. These tests look in the database to see what really happened.
 """
-import pytest
-
 KEY = {"X-API-Key": "demo-only-key"}
 
 
