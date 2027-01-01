@@ -80,6 +80,7 @@ the same reading twice (409). A short Postman test checks the 409 automatically.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+playwright install chromium
 pytest -v --build faulty
 pytest -v --build fixed
 ```
