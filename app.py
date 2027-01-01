@@ -148,7 +148,11 @@ def add_reading():
     # FAULT 4: nobody checks the key, so anyone can add readings.
     if fixed() and request.headers.get("X-API-Key") != API_KEY:
         return jsonify(error="Missing or wrong API key"), 401
-    data = request.get_json(silent=True) or {}
+    return check_and_save(request.get_json(silent=True) or {})
+
+
+# 2026-12-31 (week 3): split from add_reading, so the web page form uses the same checks as the API.
+def check_and_save(data):
     found = load(data.get("segment_id")) if data.get("segment_id") else []
     if not found:
         # FAULT 6: the answer says "refused", but the reading is saved anyway.
@@ -171,6 +175,24 @@ def add_reading():
     # FAULT 8: the thickness is rounded before it is saved, but the answer shows the exact number.
     save(data["segment_id"], day, thickness if fixed() else round(thickness, 1))
     return jsonify(segment_id=data["segment_id"], date=day, thickness_in=thickness), 201
+
+
+# 2026-12-31 (week 3): the form on the web page.
+@app.post("/")
+def add_from_page():
+    segment_id = request.form.get("segment_id")
+    # FAULT 9: the page ignores the chosen pipe and always saves to the first one.
+    if not fixed():
+        segment_id = "PL-101"
+    try:
+        thickness = float(request.form.get("thickness_in", ""))
+    except ValueError:
+        thickness = None
+    answer = app.make_response(check_and_save(
+        {"segment_id": segment_id, "date": request.form.get("date"), "thickness_in": thickness}))
+    saved = answer.status_code == 201
+    message = "Reading saved" if saved else answer.get_json()["error"]
+    return render_template("home.html", segments=load(), build=state["build"], message=message, saved=saved)
 
 
 reset()

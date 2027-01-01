@@ -1,7 +1,7 @@
 # Pipeline Integrity Test Automation
 
-API and database tests for a fictional oil and gas pipeline inspection system, in Python with Playwright, Pytest
-and SQL. The system stores pipe wall measurements, works out how fast the wall is corroding, and estimates how many years are
+Web page, API and database tests for a fictional oil and gas pipeline inspection system, in Python with Playwright,
+Pytest and SQL. The system stores pipe wall measurements, works out how fast the wall is corroding, and estimates how many years are
 left before it reaches its minimum safe thickness.
 
 > Gulfline is fictional and all data is made up. The calculation is simplified for teaching. Do not use it for
@@ -19,8 +19,8 @@ The same tests run on two copies of the system: one with the faults left in, and
 
 | Copy | Result |
 |---|---|
-| Faulty | 11 failed, 2 passed: every test written for a fault catches it |
-| Fixed | 13 passed |
+| Faulty | 16 failed, 3 passed: every test written for a fault catches it |
+| Fixed | 19 passed |
 
 ### API tests
 
@@ -46,6 +46,20 @@ The API can give the right answer and still save the wrong data. These tests use
 | D04 | The repair count matches the measurements | The report says 0 pipes need repair; the data shows 1 |
 
 D04 shows the P05 fault again, in the summary report.
+
+### Web page tests
+
+These tests use the page in a browser, as an inspector would.
+
+| ID | What the test checks | Fault it catches |
+|---|---|---|
+| W01 | A pipe thinner than its minimum is marked Repair | The page says Safe |
+| W02 | PL-103 shows its minimum thickness | The box is empty |
+| W03 | The form updates the pipe that was chosen | The reading always goes to the first pipe |
+| W04 | An impossible reading shows an error | The page says it was saved |
+| W05 | The page, the API and the database agree | The page says it was saved, but the chosen pipe never changes |
+
+W03 to W05 use a page object (`pipeline_page.py`), so the form steps are written in one place.
 
 ### Postman
 
@@ -75,12 +89,12 @@ http://127.0.0.1:5073.
 
 ## Next
 
-Web page tests and sensor messages (MQTT).
+Type checks with mypy, then sensor messages (MQTT).
 
 ## About this project
 
-I am building this as guided training in test automation. The practice system, the test setup, and tests P00 and
-D00 were prepared with an AI assistant (Claude). I completed tests P01 to P05 and D01 to D04 with step-by-step
-guidance.
+I am building this as guided training in test automation. The practice system, the test setup, the page
+object, and tests P00, D00 and W00 were prepared with an AI assistant (Claude). I completed tests P01 to P05, D01 to
+D04 and W01 to W05 with step-by-step guidance.
 
 Jafar Al Sharab (Doc J)
