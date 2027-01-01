@@ -1,6 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gulfline Integrity</title><style>body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2733}h1{font-size:1.5rem}h2{font-size:1.1rem;margin-top:1.6rem}table{border-collapse:collapse;width:100%}th,td{border:1px solid #c9d2db;padding:.4rem .6rem;text-align:left}th{background:#eef2f6}button{padding:.4rem .8rem;margin:.2rem .2rem .2rem 0}label{display:inline-block;margin:.3rem .8rem .3rem 0}[role=alert]{background:#fde8e8;border-left:4px solid #b42318;padding:.6rem .8rem}.note{color:#55636f;font-size:.9rem}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gulfline Integrity</title><style>body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1c2733}h1{font-size:1.5rem}h2{font-size:1.1rem;margin-top:1.6rem}table{border-collapse:collapse;width:100%}th,td{border:1px solid #c9d2db;padding:.4rem .6rem;text-align:left}th{background:#eef2f6}button{padding:.4rem .8rem;margin:.2rem .2rem .2rem 0}label{display:inline-block;margin:.3rem .8rem .3rem 0}[role=status]{background:#e6f4ea;border-left:4px solid #1e7d34;padding:.6rem .8rem}[role=alert]{background:#fde8e8;border-left:4px solid #b42318;padding:.6rem .8rem}.note{color:#55636f;font-size:.9rem}</style></head><body>
 <h1>Gulfline pipeline integrity</h1>
 <p class="note">Fictional company, made-up data. Practice build: {{ build }}. <a href="/api/segments">See the same data from the API</a></p>
 <table aria-label="Pipe segments"><thead><tr><th>Segment</th><th>Name</th><th>Latest (in)</th><th>Minimum (in)</th><th>Life left (years)</th><th>Status</th></tr></thead><tbody>
 {% for s in segments %}<tr data-testid="segment"><td>{{ s.id }}</td><td>{{ s.name }}</td><td>{{ "%.3f"|format(s.latest_in) }}</td><td>{{ "%.3f"|format(s.minimum_in) if s.minimum_in is defined else "" }}</td><td>{{ s.remaining_life_years }}</td><td>{{ s.status }}</td></tr>{% endfor %}</tbody></table>
+<h2>Add a reading</h2>
+{% if message %}<p role="{{ 'status' if saved else 'alert' }}">{{ message }}</p>{% endif %}
+<form method="post" action="/">
+<label>Choose pipe <select name="segment_id">{% for s in segments %}<option>{{ s.id }}</option>{% endfor %}</select></label>
+<label>Date <input type="date" name="date"></label>
+<label>Thickness (inches) <input type="number" step="any" name="thickness_in"></label>
+<button>Save reading</button>
+</form>
 </body></html>
