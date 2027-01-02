@@ -2,3 +2,5 @@ flask
 pytest
 pytest-playwright
 pytest-html
+paho-mqtt
+amqtt

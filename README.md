@@ -1,7 +1,7 @@
 # Pipeline Integrity Test Automation
 
-Web page, API and database tests for a fictional oil and gas pipeline inspection system, in Python with Playwright,
-Pytest and SQL. The system stores pipe wall measurements, works out how fast the wall is corroding, and estimates how many years are
+Web page, API, database and sensor message (MQTT) tests for a fictional oil and gas pipeline inspection system, in
+Python with Playwright, Pytest and SQL. The system stores pipe wall measurements, works out how fast the wall is corroding, and estimates how many years are
 left before it reaches its minimum safe thickness.
 
 > Gulfline is fictional and all data is made up. The calculation is simplified for teaching. Do not use it for
@@ -15,12 +15,12 @@ calls it Safe.
 ## Results
 
 The same tests run on two copies of the system: one with the faults left in, and one with them repaired
-(December 31, 2026).
+(January 1, 2027).
 
 | Copy | Result |
 |---|---|
-| Faulty | 16 failed, 3 passed: every test written for a fault catches it |
-| Fixed | 19 passed |
+| Faulty | 21 failed, 4 passed: every test written for a fault catches it |
+| Fixed | 25 passed |
 
 ### API tests
 
@@ -61,6 +61,20 @@ These tests use the page in a browser, as an inspector would.
 
 W03 to W05 use a page object (`pipeline_page.py`), so the form steps are written in one place.
 
+### Sensor message tests (MQTT)
+
+A pretend sensor publishes wall-thickness readings. A small broker passes them to a listener, which saves them.
+
+| ID | What the test checks | Fault it catches |
+|---|---|---|
+| M01 | A reading in millimeters is saved in inches | 12.065 mm is saved as 12.065 inches |
+| M02 | A late reading keeps the date it was measured | It gets the date it arrived |
+| M03 | A message delivered twice is saved once | It is saved twice |
+| M04 | The newest measurement is the latest one | The last message to arrive wins, even when it is older |
+| M05 | A damaged message does not stop the rest | The listener stops, and later readings are lost |
+
+The tests wait for a result instead of pausing for a fixed time. They passed ten times in a row on the fixed copy.
+
 ### Postman
 
 I also sent requests by hand in Postman to the fixed copy: a segment lookup (200), a reading without the key (401) and
@@ -88,14 +102,21 @@ pytest -v --build fixed
 To open the system yourself, run `python app.py` (faulty) or `python app.py fixed`, then go to
 http://127.0.0.1:5073.
 
+To watch sensor messages arrive, run `python sensors.py fixed` in one terminal, then send a reading from another:
+
+```bash
+python simulator.py --pipe PL-101 --thickness 0.47
+```
+
 ## Next
 
-Type checks with mypy, then sensor messages (MQTT).
+Docker, and a pipeline file I write myself.
 
 ## About this project
 
 I am building this as guided training in test automation. The practice system, the test setup, the page
-object, and tests P00, D00 and W00 were prepared with an AI assistant (Claude). I completed tests P01 to P05, D01 to
-D04 and W01 to W05 with step-by-step guidance.
+object, the sensor simulator and listener, and tests P00, D00, W00 and M00 were prepared with an AI assistant (Claude).
+I completed tests P01 to P05, D01 to D04, W01 to W05 and M01 to M05 with step-by-step guidance. I also cleaned the
+tests with ruff and added the types to the page object, which passes mypy's strict check.
 
 Jafar Al Sharab (Doc J)
