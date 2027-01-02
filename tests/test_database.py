@@ -1,7 +1,13 @@
-"""Database tests for the Gulfline pipeline system. D01 to D04 each target one fault in the faulty copy.
+"""Week 2: database tests for the Gulfline pipeline system.
 
+D00 is ready-made. D01 to D04 are yours to write.
 The API says what it did. These tests look in the database to see what really happened.
+
+    db.value("SELECT COUNT(*) ...")      one answer, such as a number
+    db.rows("SELECT ... FROM ...")       a list of rows
 """
+#import pytest # 2027-01-01: not used
+
 KEY = {"X-API-Key": "demo-only-key"}
 
 
